@@ -54,11 +54,23 @@ export function getStoredConsent() {
   }
 }
 
+/*
+ * The banner appears after the page's real content, so it must never be the
+ * largest text block on screen or it becomes the LCP element (seen on the mobile
+ * home page). LCP measures each block-level text element separately, so the copy
+ * is rendered as short display:block lines (see .cc-line in styles/consent.css).
+ */
+const bannerLines = [
+  'This site uses Google Analytics and Microsoft Clarity to see which pages get read.',
+  'They only run if you say yes.',
+  'Change your mind any time under <strong>Cookie preferences</strong> in the footer.',
+];
+
 const translation = {
   consentModal: {
     label: 'Cookie consent',
     title: 'Cookies, briefly.',
-    description: 'This site uses Google Analytics and Microsoft Clarity to see which pages get read and where they fall short. They only run if you say yes. You can change your mind any time from <strong>Cookie preferences</strong> in the footer.',
+    description: bannerLines.map((line) => `<span class="cc-line">${line}</span>`).join(' '),
     acceptAllBtn: 'Accept all',
     acceptNecessaryBtn: 'Reject all',
     showPreferencesBtn: 'Manage preferences',

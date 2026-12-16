@@ -118,6 +118,15 @@
   line-height: 1.6;
 }
 
+/* One block per sentence keeps each LCP text candidate small (see consent.js). */
+#cc-main .cm__desc .cc-line {
+  display: block;
+}
+
+#cc-main .cm__desc .cc-line + .cc-line {
+  margin-top: 0.35em;
+}
+
 #cc-main .cm strong {
   color: var(--white);
 }
