@@ -24,6 +24,7 @@
 .blog-template main .section.key-points,
 .blog-template main .section.related,
 .blog-template main .section.cta-band {
+  box-sizing: border-box; /* width: 100% + side padding must not overflow the viewport */
   max-width: none;
   width: 100%;
   margin: 0;
