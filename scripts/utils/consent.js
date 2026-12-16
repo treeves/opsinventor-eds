@@ -59,9 +59,11 @@ export function getStoredConsent() {
  * largest text block on screen or it becomes the LCP element (seen on the mobile
  * home page). LCP measures each block-level text element separately, so the copy
  * is rendered as short display:block lines (see .cc-line in styles/consent.css).
+ * Keep each line to two rows on a 360px phone (~11k px²): the smallest LCP on the
+ * site today is a ~17k px² paragraph on /contact.
  */
 const bannerLines = [
-  'This site uses Google Analytics and Microsoft Clarity to see which pages get read.',
+  'Google Analytics and Microsoft Clarity show which pages get read.',
   'They only run if you say yes.',
   'Change your mind any time under <strong>Cookie preferences</strong> in the footer.',
 ];
