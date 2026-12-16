@@ -116,6 +116,18 @@ footer .footer-bottom {
   color: #6e8189;
 }
 
+/* The row's items live in a .default-content wrapper. Lay them out as the row
+   intends, and keep section-metadata's `.section > *` ink color from making them
+   invisible on the dark footer. */
+/* stylelint-disable-next-line no-descending-specificity */
+footer .footer-bottom .default-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: inherit;
+}
+
 footer .footer-bottom p {
   margin: 0;
 }
