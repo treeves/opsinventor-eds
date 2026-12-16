@@ -21,6 +21,13 @@ export default async function init(el) {
       sections[0].classList.add('footer-brand');
       const last = sections[sections.length - 1];
       last.classList.add('footer-bottom');
+      // Re-open cookie consent preferences (handled in scripts/utils/consent.js).
+      // Authors can place their own link to #cookie-preferences instead.
+      if (!fragment.querySelector('a[href$="#cookie-preferences"]')) {
+        const prefs = document.createElement('p');
+        prefs.innerHTML = '<button type="button" class="footer-cookie-prefs" data-cookie-preferences>Cookie preferences</button>';
+        (last.querySelector('.default-content') || last).append(prefs);
+      }
       for (let i = 1; i < sections.length - 1; i += 1) {
         sections[i].classList.add('footer-col');
       }

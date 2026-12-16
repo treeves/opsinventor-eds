@@ -116,8 +116,40 @@ footer .footer-bottom {
   color: #6e8189;
 }
 
+/* The row's items live in a .default-content wrapper. Lay them out as the row
+   intends, and keep section-metadata's `.section > *` ink color from making them
+   invisible on the dark footer. */
+/* stylelint-disable-next-line no-descending-specificity */
+footer .footer-bottom .default-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: inherit;
+}
+
 footer .footer-bottom p {
   margin: 0;
+}
+
+footer .footer-cookie-prefs {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  transition: color 0.15s ease;
+}
+
+footer .footer-cookie-prefs:hover {
+  color: var(--orange);
+}
+
+footer .footer-cookie-prefs:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
 }
 
 @media (width >= 720px) {

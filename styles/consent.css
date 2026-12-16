@@ -1,0 +1,243 @@
+/* ============================================================
+   Cookie consent theme — maps vanilla-cookieconsent onto site tokens.
+   Loaded on demand by scripts/utils/consent.js, after the library CSS.
+   Banner: ink box w/ orange rule (matches footer). Preferences: paper/cream.
+   ============================================================ */
+
+/* The library's markup uses BEM class names (.cm__title, .pm__btn, …). */
+/* stylelint-disable selector-class-pattern */
+
+#cc-main {
+  --cc-font-family: var(--body-font-family);
+  --cc-modal-border-radius: 0;
+  --cc-btn-border-radius: 0;
+  --cc-pm-toggle-border-radius: 0;
+  --cc-modal-margin: 1rem;
+  --cc-z-index: 2000;
+
+  /* Preferences modal + shared defaults (light) */
+  --cc-bg: var(--paper);
+  --cc-primary-color: var(--ink);
+  --cc-secondary-color: var(--text);
+  --cc-link-color: var(--orange-dk);
+  --cc-btn-primary-bg: var(--ink);
+  --cc-btn-primary-color: var(--white);
+  --cc-btn-primary-border-color: var(--ink);
+  --cc-btn-primary-hover-bg: transparent;
+  --cc-btn-primary-hover-color: var(--ink);
+  --cc-btn-primary-hover-border-color: var(--ink);
+  --cc-btn-secondary-bg: transparent;
+  --cc-btn-secondary-color: var(--ink);
+  --cc-btn-secondary-border-color: var(--ink);
+  --cc-btn-secondary-hover-bg: var(--ink);
+  --cc-btn-secondary-hover-color: var(--white);
+  --cc-btn-secondary-hover-border-color: var(--ink);
+  --cc-separator-border-color: var(--border);
+  --cc-toggle-on-bg: var(--teal-dk);
+  --cc-toggle-off-bg: #767676;
+  --cc-toggle-on-knob-bg: var(--white);
+  --cc-toggle-off-knob-bg: var(--white);
+  --cc-toggle-enabled-icon-color: var(--teal-dk);
+  --cc-toggle-disabled-icon-color: #767676;
+  --cc-toggle-readonly-bg: var(--border);
+  --cc-toggle-readonly-knob-bg: var(--white);
+  --cc-toggle-readonly-knob-icon-color: var(--muted);
+  --cc-section-category-border: var(--border);
+  --cc-cookie-category-block-bg: var(--surface);
+  --cc-cookie-category-block-border: var(--border);
+  --cc-cookie-category-block-hover-bg: #efe6da;
+  --cc-cookie-category-block-hover-border: var(--border);
+  --cc-cookie-category-expanded-block-bg: var(--paper);
+  --cc-cookie-category-expanded-block-hover-bg: var(--surface);
+  --cc-overlay-bg: rgb(13 20 24 / 70%);
+  --cc-webkit-scrollbar-bg: var(--border);
+  --cc-webkit-scrollbar-hover-bg: var(--muted);
+  --cc-footer-bg: var(--surface);
+  --cc-footer-color: var(--muted);
+  --cc-footer-border-color: var(--border);
+
+  color-scheme: light;
+}
+
+/* === Consent banner (dark) === */
+#cc-main .cm {
+  --cc-bg: var(--ink);
+  --cc-primary-color: var(--white);
+  --cc-secondary-color: #cdd6da;
+  --cc-link-color: var(--orange);
+  --cc-separator-border-color: var(--ink-3);
+  --cc-btn-primary-bg: var(--white);
+  --cc-btn-primary-color: var(--ink);
+  --cc-btn-primary-border-color: var(--white);
+  --cc-btn-primary-hover-bg: transparent;
+  --cc-btn-primary-hover-color: var(--white);
+  --cc-btn-primary-hover-border-color: var(--white);
+  --cc-btn-secondary-bg: transparent;
+  --cc-btn-secondary-color: var(--white);
+  --cc-btn-secondary-border-color: #5b727c;
+  --cc-btn-secondary-hover-bg: transparent;
+  --cc-btn-secondary-hover-color: var(--orange);
+  --cc-btn-secondary-hover-border-color: var(--orange);
+
+  border-top: 4px solid var(--orange);
+  box-shadow: 0 12px 32px rgb(11 17 21 / 32%);
+}
+
+#cc-main .cm__body {
+  padding-top: 0.4rem;
+}
+
+#cc-main .cm__title,
+#cc-main .pm__title {
+  font-family: var(--display-font-family);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--cc-primary-color);
+}
+
+#cc-main .cm__title {
+  font-size: 1.35rem;
+}
+
+/* "// COOKIES" eyebrow, echoing the footer brand mark (decorative only) */
+#cc-main .cm__title::before {
+  content: "// Cookies" / "";
+  display: block;
+  margin-bottom: 0.55rem;
+  font-family: var(--mono-font-family);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+
+#cc-main .cm__desc {
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* One block per sentence keeps each LCP text candidate small (see consent.js). */
+#cc-main .cm__desc .cc-line {
+  display: block;
+}
+
+#cc-main .cm__desc .cc-line + .cc-line {
+  margin-top: 0.35em;
+}
+
+#cc-main .cm strong {
+  color: var(--white);
+}
+
+#cc-main .pm strong {
+  color: var(--ink);
+}
+
+/* === Buttons: site button system (mono, uppercase, 2px rule) === */
+#cc-main .cm__btn,
+#cc-main .pm__btn {
+  font-family: var(--mono-font-family);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-width: 2px;
+  min-height: 46px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Phones: keep Accept / Reject side by side so the banner covers less of the page
+   (the library stacks every button below 640px). */
+@media (width <= 640px) and (width >= 340px) {
+  #cc-main .cm .cm__btn-group:first-child {
+    flex-direction: row !important;
+    gap: 0.375rem;
+  }
+
+  #cc-main .cm .cm__btn-group:first-child .cm__btn + .cm__btn {
+    margin: 0 !important;
+  }
+}
+
+/* === Links === */
+#cc-main a {
+  color: var(--cc-link-color);
+  background-image: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+#cc-main a:hover {
+  color: var(--cc-link-color);
+}
+
+/* === Focus: visible orange ring everywhere === */
+#cc-main a:focus-visible,
+#cc-main button:focus-visible,
+#cc-main input:focus-visible + .toggle__icon {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* === Preferences modal === */
+#cc-main .pm {
+  border-top: 4px solid var(--orange);
+}
+
+#cc-main .pm__title {
+  font-size: 1.3rem;
+}
+
+#cc-main .pm__close-btn {
+  border-width: 2px;
+  border-color: var(--ink);
+}
+
+#cc-main .pm__close-btn:hover {
+  background: var(--ink);
+}
+
+#cc-main .pm__close-btn:hover svg {
+  stroke: var(--white);
+}
+
+#cc-main .pm__section-title {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+#cc-main .pm__section-desc {
+  line-height: 1.6;
+}
+
+#cc-main .pm__badge {
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--mono-font-family);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+}
+
+#cc-main .pm__table-caption,
+#cc-main .pm__table-head > tr {
+  font-family: var(--mono-font-family);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#cc-main .pm__section-table {
+  font-size: 0.86rem;
+}
+
+#cc-main .pm__table-td:first-child {
+  font-family: var(--mono-font-family);
+  color: var(--orange-dk);
+}
