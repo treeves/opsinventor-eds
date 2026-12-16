@@ -132,6 +132,26 @@ footer .footer-bottom p {
   margin: 0;
 }
 
+footer .footer-cookie-prefs {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  transition: color 0.15s ease;
+}
+
+footer .footer-cookie-prefs:hover {
+  color: var(--orange);
+}
+
+footer .footer-cookie-prefs:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
 @media (width >= 720px) {
   footer .footer-content {
     grid-template-columns: 1.4fr 1fr 1fr 1fr;

@@ -14,8 +14,8 @@ async function loadSidekick() {
   import('./utils/favicon.js');
   import('./utils/image-lightbox.js');
   import('./utils/footer.js').then(({ default: footer }) => footer());
-  import('./utils/analytics.js');
-  import('./utils/clarity.js');
+  // Gates GA4 + Clarity on visitor consent
+  import('./utils/consent.js').then(({ default: consent }) => consent());
 
   // Author facing tools
   if (ENV !== 'prod') {
