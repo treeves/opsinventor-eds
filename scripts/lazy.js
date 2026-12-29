@@ -14,7 +14,9 @@ async function loadSidekick() {
   import('./utils/favicon.js');
   import('./utils/image-lightbox.js');
   import('./utils/footer.js').then(({ default: footer }) => footer());
-  // Gates GA4 + Clarity on visitor consent
+  // Cookieless pageviews. Runs on production regardless of the cookie choice.
+  import('./utils/cf-analytics.js').then(({ default: cfAnalytics }) => cfAnalytics());
+  // GA4 follows the geo consent mode. Clarity stays opt-in.
   import('./utils/consent.js').then(({ default: consent }) => consent());
 
   // Author facing tools

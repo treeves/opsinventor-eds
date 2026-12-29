@@ -9,21 +9,31 @@
  *   - "Cookie preferences" clicked → load library on demand, open preferences
  */
 import { getConfig, loadStyle } from '../ak.js';
+import { detectConsentMode } from './consent-region.js';
 
 const COOKIE_NAME = 'cc_cookie';
 // Bump to re-prompt every visitor (e.g. after adding a new tracking tool).
-const REVISION = 1;
+const REVISION = 2;
 const ANALYTICS = 'analytics';
+const REPLAY = 'replay';
 const PREFS_HASH = '#cookie-preferences';
 const PREFS_TRIGGER = `[data-cookie-preferences], a[href$="${PREFS_HASH}"]`;
 
 let analyticsLoaded = false;
+let replayLoaded = false;
 let consentLib;
+let consentMode = 'opt-in';
+let modePromise;
 
 function loadAnalytics() {
   if (analyticsLoaded) return;
   analyticsLoaded = true;
   import('./analytics.js');
+}
+
+function loadReplay() {
+  if (replayLoaded) return;
+  replayLoaded = true;
   import('./clarity.js');
 }
 
@@ -33,8 +43,12 @@ function revokeAnalytics() {
   window.clarity?.('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
 }
 
-function applyConsent(categories = []) {
+function applyConsent(categories = [], revision = REVISION) {
   if (categories.includes(ANALYTICS)) loadAnalytics();
+  // Revision 1 bundled Clarity with analytics. Honor that earlier yes.
+  if (categories.includes(REPLAY) || (revision === 1 && categories.includes(ANALYTICS))) {
+    loadReplay();
+  }
 }
 
 /**
@@ -46,7 +60,8 @@ export function getStoredConsent() {
   if (!entry) return null;
   try {
     const value = JSON.parse(decodeURIComponent(entry.slice(COOKIE_NAME.length + 1)));
-    if (!Array.isArray(value?.categories) || value.revision !== REVISION) return null;
+    if (!Array.isArray(value?.categories)) return null;
+    if (value.revision !== 1 && value.revision !== REVISION) return null;
     if (value.expirationTime && value.expirationTime < Date.now()) return null;
     return value;
   } catch {
@@ -85,7 +100,7 @@ const translation = {
     closeIconLabel: 'Close',
     sections: [
       {
-        description: 'Choose which optional tools can run on this site. Your choice is stored in your browser and applies to every page.',
+        description: 'Google Analytics runs by default outside the regions that require consent. Microsoft Clarity stays off until you turn it on. Your choice is stored in your browser and applies to every page.',
       },
       {
         title: 'Strictly necessary <span class="pm__badge">Always on</span>',
@@ -101,7 +116,7 @@ const translation = {
       },
       {
         title: 'Analytics',
-        description: 'Google Analytics 4 measures which pages are visited and how people arrive. Microsoft Clarity records heatmaps and session replays that show where pages are confusing. Neither is used for advertising on this site.',
+        description: 'Google Analytics 4 measures which pages are visited and how people arrive. It is not used for advertising on this site.',
         linkedCategory: ANALYTICS,
         cookieTable: {
           caption: 'Analytics cookies',
@@ -109,6 +124,17 @@ const translation = {
           body: [
             { name: '_ga', duration: '2 years', description: 'Google Analytics: distinguishes visitors.' },
             { name: '_ga_*', duration: '2 years', description: 'Google Analytics: keeps session state.' },
+          ],
+        },
+      },
+      {
+        title: 'Session replay',
+        description: 'Microsoft Clarity records heatmaps and session replays that show where pages are confusing. It stays off until you turn it on, including in regions where Google Analytics runs by default.',
+        linkedCategory: REPLAY,
+        cookieTable: {
+          caption: 'Replay cookies',
+          headers: { name: 'Name', duration: 'Duration', description: 'Purpose' },
+          body: [
             { name: '_clck', duration: '1 year', description: 'Microsoft Clarity: keeps a visitor ID.' },
             { name: '_clsk', duration: '1 day', description: 'Microsoft Clarity: links page views into one session.' },
           ],
@@ -118,49 +144,64 @@ const translation = {
   },
 };
 
-const ccConfig = {
-  revision: REVISION,
-  autoClearCookies: true,
-  hideFromBots: true,
-  respectGpc: true,
-  cookie: {
-    name: COOKIE_NAME,
-    // Re-ask sooner when someone only accepted the essentials.
-    expiresAfterDays: (acceptType) => (acceptType === 'all' ? 365 : 182),
-  },
-  guiOptions: {
-    consentModal: {
-      layout: 'box wide',
-      position: 'bottom left',
-      equalWeightButtons: true,
-      flipButtons: false,
+function ccConfig() {
+  const optOut = consentMode === 'opt-out';
+  return {
+    mode: optOut ? 'opt-out' : 'opt-in',
+    autoShow: !optOut,
+    revision: REVISION,
+    autoClearCookies: true,
+    hideFromBots: true,
+    respectGpc: true,
+    cookie: {
+      name: COOKIE_NAME,
+      // Re-ask sooner when someone only accepted the essentials.
+      expiresAfterDays: (acceptType) => (acceptType === 'all' ? 365 : 182),
     },
-    preferencesModal: {
-      layout: 'box',
-      equalWeightButtons: true,
-      flipButtons: false,
-    },
-  },
-  categories: {
-    necessary: { enabled: true, readOnly: true },
-    [ANALYTICS]: {
-      autoClear: {
-        cookies: [{ name: /^_ga/ }, { name: '_gid' }, { name: /^_cl(ck|sk)$/ }],
-        reloadPage: true,
+    guiOptions: {
+      consentModal: {
+        layout: 'box wide',
+        position: 'bottom left',
+        equalWeightButtons: true,
+        flipButtons: false,
+      },
+      preferencesModal: {
+        layout: 'box',
+        equalWeightButtons: true,
+        flipButtons: false,
       },
     },
-  },
-  onConsent: ({ cookie }) => applyConsent(cookie.categories),
-  onChange: ({ cookie, changedCategories }) => {
-    if (!changedCategories.includes(ANALYTICS)) return;
-    if (cookie.categories.includes(ANALYTICS)) loadAnalytics();
-    else revokeAnalytics();
-  },
-  language: {
-    default: 'en',
-    translations: { en: translation },
-  },
-};
+    categories: {
+      necessary: { enabled: true, readOnly: true },
+      [ANALYTICS]: {
+        enabled: optOut,
+        autoClear: {
+          cookies: [{ name: /^_ga/ }, { name: '_gid' }],
+          reloadPage: true,
+        },
+      },
+      [REPLAY]: {
+        enabled: false,
+        autoClear: {
+          cookies: [{ name: /^_cl(ck|sk)$/ }],
+          reloadPage: true,
+        },
+      },
+    },
+    onConsent: ({ cookie }) => applyConsent(cookie.categories, cookie.revision),
+    onChange: ({ cookie, changedCategories }) => {
+      if (changedCategories.includes(ANALYTICS)) {
+        if (cookie.categories.includes(ANALYTICS)) loadAnalytics();
+        else revokeAnalytics();
+      }
+      if (changedCategories.includes(REPLAY) && cookie.categories.includes(REPLAY)) loadReplay();
+    },
+    language: {
+      default: 'en',
+      translations: { en: translation },
+    },
+  };
+}
 
 function loadConsentLib() {
   if (!consentLib) {
@@ -170,7 +211,7 @@ function loadConsentLib() {
       loadStyle(`${codeBase}/deps/cookieconsent/cookieconsent.css`),
       loadStyle(`${codeBase}/styles/consent.css`),
     ]).then(async ([cc]) => {
-      await cc.run(ccConfig);
+      await cc.run(ccConfig());
       return cc;
     });
   }
@@ -178,11 +219,13 @@ function loadConsentLib() {
 }
 
 export async function showCookiePreferences() {
+  if (!getStoredConsent() && modePromise) consentMode = await modePromise;
   const cc = await loadConsentLib();
   cc.showPreferences();
 }
 
 export default function initConsent() {
+  modePromise = detectConsentMode();
   document.addEventListener('click', (e) => {
     if (!e.target.closest(PREFS_TRIGGER)) return;
     e.preventDefault();
@@ -197,8 +240,18 @@ export default function initConsent() {
 
   const stored = getStoredConsent();
   if (stored) {
-    applyConsent(stored.categories);
+    applyConsent(stored.categories, stored.revision);
     return;
   }
-  loadConsentLib();
+
+  modePromise.then((mode) => {
+    consentMode = mode;
+    if (mode === 'opt-out') {
+      // Verified non-opt-in country, no GPC: count the visit in GA4.
+      // Clarity stays off until Cookie preferences turns it on.
+      loadAnalytics();
+      return;
+    }
+    loadConsentLib();
+  });
 }
